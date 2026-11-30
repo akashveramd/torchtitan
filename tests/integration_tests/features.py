@@ -190,7 +190,9 @@ def llama3_debugmodel_sdc_replay_cuda_graph() -> Trainer.Config:
 def llama3_debugmodel_default() -> Trainer.Config:
     config = llama3_debugmodel(seq_len=2048)
     _set_spmd_typechecking(config, typechecking=True)
-    config.profiler.enable_profiling = True
+    # TODO: re-enable once rocprofiler-sdk stops deadlocking in queue
+    # interposition when Kineto starts tracing (rocm10.1/gfx950 hangs at step 2).
+    config.profiler.enable_profiling = torch.version.hip is None
     config.metrics.enable_tensorboard = True
     return config
 
